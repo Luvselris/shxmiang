@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title id="pageTitle">shxmiang ♡ reviews</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #edf6fc;
+      --bg-grad-start: #ffffff;
+      --bg-grad-end: #d8ecf9;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --ipad-bg: #e4f1fa;
+      --ipad-bezel: #c5dff2;
+      --text-main: #24384a;
+      --text-muted: #657f96;
+      --accent-color: #5ea3d1;
+      --border-soft: #d5e8f5;
+      --star-color: #f5b942;
+      --pill-bg: #f5fafe;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', 'Mitr', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-main);
+      background: linear-gradient(165deg, var(--bg-grad-start) 0%, var(--bg-page) 52%, var(--bg-grad-end) 100%);
+      overflow-x: hidden;
+      position: relative;
+      transition: background 0.35s ease, color 0.3s ease;
+    }
+
+    /* ลูกเล่นเกล็ดหิมะขาว ดาวขาว ไม่เอาอิโมจิ */
+    .snow-star-ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .white-star {
+      position: absolute;
+      clip-path: polygon(50% 0%, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0% 50%, 38% 36%);
+      background: rgba(255, 255, 255, 0.95);
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.95));
+      opacity: 0;
+      animation: whiteFxRise linear infinite;
+      will-change: transform, opacity;
+    }
+
+    .white-snowflake {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45), 0 0 10px rgba(255, 255, 255, 0.95);
+      opacity: 0;
+      animation: whiteSnowFall linear infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes whiteFxRise {
+      0% { transform: translate3d(0, 20px, 0) rotate(0deg) scale(0.75); opacity: 0; }
+      20% { opacity: 0.92; }
+      55% { opacity: 0.5; }
+      85% { opacity: 0.85; }
+      100% { transform: translate3d(14px, -112vh, 0) rotate(200deg) scale(1.08); opacity: 0; }
+    }
+
+    @keyframes whiteSnowFall {
+      0% { transform: translate3d(0, -10vh, 0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.7; }
+      100% { transform: translate3d(-16px, 112vh, 0) scale(1.05); opacity: 0; }
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .marquee-box {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 9px 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 6px 18px rgba(72, 130, 175, 0.08);
+    }
+
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      animation: smoothMarquee 18s linear infinite;
+      will-change: transform;
+    }
+
+    .marquee-box:hover .marquee-track { animation-play-state: paused; }
+
+    @keyframes smoothMarquee {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
+    }
+
+    .banner-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 8px;
+      box-shadow: 0 8px 24px rgba(72, 130, 175, 0.09);
+    }
+
+    .banner-wrap {
+      width: 100%;
+      height: 164px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--pill-bg);
+    }
+
+    .banner-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .ig-profile-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 16px 16px 18px;
+      text-align: left;
+      box-shadow: 0 8px 24px rgba(72, 130, 175, 0.09);
+    }
+
+    .ig-top-row { display: flex; align-items: center; justify-content: flex-start; margin-bottom: 10px; }
+
+    .avatar-stage {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .avatar-photo-circle {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #ffffff;
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar-photo-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .avatar-frame-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: scale(1.34);
+      transform-origin: center center;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .shop-name-row { display: flex; align-items: center; justify-content: flex-start; gap: 7px; margin-bottom: 6px; }
+    .shop-title { font-size: 19px; font-weight: 700; color: var(--text-main); letter-spacing: 0.2px; }
+
+    .floating-name-png {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      animation: nameFloatUpDown 2.6s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    @keyframes nameFloatUpDown {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -5px, 0); }
+    }
+
+    .ig-bio-text {
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: var(--text-muted);
+      white-space: pre-line;
+      text-align: left;
+    }
+
+    .music-gif-trigger {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--pill-bg);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .music-gif-trigger:active { transform: scale(0.95); }
+    .music-gif-trigger.playing { border-color: var(--accent-color); background: #ffffff; }
+    .music-gif-trigger.paused { opacity: 0.68; }
+
+    .music-gif-trigger img { height: 36px; width: auto; max-width: 120px; object-fit: contain; display: block; }
+
+    /* ไฮไลท์แบบไม่จำกัด */
+    .highlights-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 24px rgba(72, 130, 175, 0.08);
+    }
+
+    .highlights-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); margin-bottom: 11px; }
+
+    .highlights-row {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .hl-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      width: 78px;
+      cursor: pointer;
+    }
+
+    .hl-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(135deg, var(--accent-color), #ffffff, #b6dcf5);
+      box-shadow: 0 4px 12px rgba(94, 163, 209, 0.18);
+    }
+
+    .hl-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #ffffff;
+      display: block;
+      background: #f5fafe;
+    }
+
+    .hl-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* โพสต์ขนาด 1:1 แถวละ 3 รูป */
+    .posts-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 14px 16px 16px;
+      box-shadow: 0 8px 24px rgba(72, 130, 175, 0.08);
+    }
+
+    .posts-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); margin-bottom: 11px; }
+
+    .posts-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .post-tile {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-soft);
+      background: var(--pill-bg);
+      cursor: pointer;
+    }
+
+    .post-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* โพลล์ */
+    .poll-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(72, 130, 175, 0.09);
+    }
+
+    .poll-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; }
+    .poll-title { font-size: 14.5px; font-weight: 700; color: var(--text-main); }
+
+    .poll-score-badge {
+      background: var(--pill-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 6px 11px;
+      text-align: right;
+    }
+
+    .poll-avg-num { font-size: 15px; font-weight: 700; color: var(--text-main); }
+    .poll-stars-display { font-size: 12.5px; color: var(--star-color); letter-spacing: 1px; }
+    .poll-count-sub { font-size: 11px; color: var(--text-muted); }
+
+    .poll-bars { display: flex; flex-direction: column; gap: 7px; }
+    .poll-bar-row { display: grid; grid-template-columns: 44px 1fr 38px; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .poll-track { height: 8px; border-radius: 999px; background: var(--pill-bg); overflow: hidden; border: 1px solid var(--border-soft); }
+    .poll-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--accent-color); transition: width 0.35s ease; }
+
+    /* กรอบ iPad */
+    .ipad-frame {
+      background: var(--ipad-bg);
+      border: 3px solid var(--ipad-bezel);
+      border-radius: 28px;
+      padding: 14px;
+      box-shadow: 0 14px 32px rgba(72, 130, 175, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ipad-top-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .ipad-dots { display: flex; gap: 5px; }
+    .ipad-dots span { width: 8px; height: 8px; border-radius: 50%; background: #c5dff2; }
+    .ipad-dots span:nth-child(2) { background: #93c4e6; }
+    .ipad-dots span:nth-child(3) { background: #5ea3d1; }
+
+    .review-form-box {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .review-form-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .star-picker { display: flex; align-items: center; gap: 6px; }
+    .star-btn { background: none; border: none; font-size: 22px; line-height: 1; color: #d5e5f0; cursor: pointer; transition: transform 0.15s ease, color 0.15s ease; }
+    .star-btn.selected { color: var(--star-color); }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      border: 1.5px solid var(--border-soft);
+      background: var(--pill-bg);
+      color: var(--text-main);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field-input:focus, .field-textarea:focus { border-color: var(--accent-color); background: #ffffff; }
+    .field-textarea { min-height: 76px; resize: vertical; }
+
+    .avatar-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--pill-bg);
+      border: 1.5px dashed var(--border-soft);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .avatar-preview-thumb { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1.5px solid #ffffff; background: #e5eff6; flex-shrink: 0; }
+    .avatar-upload-meta { flex: 1; min-width: 0; }
+    .avatar-upload-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--text-main); cursor: pointer; }
+    .avatar-upload-hint { font-size: 11px; color: var(--text-muted); }
+
+    .clear-avatar-btn { border: 1px solid var(--border-soft); background: #ffffff; color: var(--text-muted); border-radius: 10px; padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    .submit-review-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 16px;
+      border: none;
+      background: var(--accent-color);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reviews-feed-box {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 12px;
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ig-comment-item { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
+    .ig-comment-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .ig-comment-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--border-soft); background: #e5eff6; flex-shrink: 0; margin-top: 2px; }
+    .ig-comment-body { flex: 1; min-width: 0; }
+    .ig-comment-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+    .ig-comment-name { font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .ig-comment-stars { font-size: 11.5px; color: var(--star-color); flex-shrink: 0; }
+    .ig-comment-text { font-size: 13px; line-height: 1.55; color: var(--text-main); word-break: break-word; margin-bottom: 4px; }
+    .ig-comment-time { font-size: 11px; color: var(--text-muted); }
+    .empty-reviews { text-align: center; padding: 24px 10px; font-size: 13px; color: var(--text-muted); }
+
+    /* Modal ดูไฮไลท์ / โพสต์ 1:1 */
+    .media-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 38, 52, 0.9);
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .media-modal.open { display: flex; }
+
+    .media-box {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 2px solid var(--border-soft);
+    }
+
+    .media-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      background: #f5fafe;
+    }
+
+    .media-close { border: none; background: none; font-size: 18px; color: var(--text-main); cursor: pointer; padding: 0 4px; }
+    .media-stage { width: 100%; aspect-ratio: 1 / 1; background: #e8f3fa; display: flex; align-items: center; justify-content: center; }
+    .media-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .media-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #f5fafe;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .media-nav button {
+      border: none;
+      background: var(--accent-color);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      background: #24384a;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 150;
+    }
+
+    .toast-msg.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+
+  <audio id="bgMusic" loop preload="auto" playsinline src="https://file.garden/asG8Gt-rqWIpi3II/line_oa_chat_261229_214839.mp4"></audio>
+
+  <div class="snow-star-ambient" id="snowStarAmbient"></div>
+
+  <div class="app-shell">
+    <!-- 1. ข้อความเลื่อนด้านบน -->
+    <div class="marquee-box">
+      <div class="marquee-track" id="marqueeText">Hi Hi ! ฝากลูกค้าที่น่ารักพลัสวันให้ร้านของ เราด้วยนะคะ ♡ แวะมาอุดหนุนอีกน้า</div>
+    </div>
+
+    <!-- 2. แบนเนอร์ -->
+    <section class="banner-card">
+      <div class="banner-wrap">
+        <img id="bannerImg" src="https://files.catbox.moe/0o9vti.gif" alt="Banner">
+      </div>
+    </section>
+
+    <!-- 3. โปรไฟล์ชิดซ้าย + กรอบ + PNG ลอยข้างชื่อ + ไบโอ + ปุ่ม GIF เพลง -->
+    <section class="ig-profile-card">
+      <div class="ig-top-row">
+        <div class="avatar-stage">
+          <div class="avatar-photo-circle">
+            <img id="profileImg" src="https://files.catbox.moe/t86noz.jpeg" alt="Profile">
+          </div>
+          <img id="profileFrameImg" class="avatar-frame-overlay" src="https://files.catbox.moe/rlcd00.gif" alt="Frame">
+        </div>
+      </div>
+
+      <div class="shop-name-row">
+        <span class="shop-title" id="shopTitleText">shxmiang</span>
+        <img id="nameSideImg" class="floating-name-png" src="https://files.catbox.moe/ujk8oc.png" alt="Icon">
+      </div>
+
+      <div class="ig-bio-text" id="bioText">ฝากรีวิวหลังการซื้อขายให้ด้วยน้าคับ ♡
+แวะมาอุดหนุนกันอีกน้า</div>
+
+      <button type="button" class="music-gif-trigger" id="musicGifBtn" onclick="toggleMusic(event)" aria-label="เล่นหรือหยุดเพลง">
+        <img id="musicGifImg" src="https://files.catbox.moe/bvmii9.gif" alt="Music">
+      </button>
+    </section>
+
+    <!-- 4. ไฮไลท์แบบไม่จำกัด -->
+    <section class="highlights-card">
+      <div class="highlights-title">highlights</div>
+      <div class="highlights-row" id="highlightsRow"></div>
+    </section>
+
+    <!-- 5. โพสต์ขนาด 1:1 แถวละ 3 รูป -->
+    <section class="posts-card">
+      <div class="posts-title">posts · 1:1</div>
+      <div class="posts-grid-3" id="postsGrid"></div>
+    </section>
+
+    <!-- 6. โพลล์สรุปรีวิว -->
+    <section class="poll-card">
+      <div class="poll-header">
+        <div class="poll-title">review shxmiang</div>
+        <div class="poll-score-badge">
+          <div class="poll-avg-num"><span id="avgRatingText">5.0</span> / 5.0</div>
+          <div class="poll-stars-display" id="avgStarsDisplay">★★★★★</div>
+          <div class="poll-count-sub" id="totalReviewsText">0 รีวิว</div>
+        </div>
+      </div>
+
+      <div class="poll-bars" id="pollBars">
+        <div class="poll-bar-row"><span>5 ★</span><div class="poll-track"><div class="poll-fill" data-star="5"></div></div><span data-count="5">0</span></div>
+        <div class="poll-bar-row"><span>4 ★</span><div class="poll-track"><div class="poll-fill" data-star="4"></div></div><span data-count="4">0</span></div>
+        <div class="poll-bar-row"><span>3 ★</span><div class="poll-track"><div class="poll-fill" data-star="3"></div></div><span data-count="3">0</span></div>
+        <div class="poll-bar-row"><span>2 ★</span><div class="poll-track"><div class="poll-fill" data-star="2"></div></div><span data-count="2">0</span></div>
+        <div class="poll-bar-row"><span>1 ★</span><div class="poll-track"><div class="poll-fill" data-star="1"></div></div><span data-count="1">0</span></div>
+      </div>
+    </section>
+
+    <!-- 7. กรอบ iPad เขียน/อ่านรีวิว -->
+    <section class="ipad-frame">
+      <div class="ipad-top-bar">
+        <span>shxmiang · customer reviews</span>
+        <div class="ipad-dots"><span></span><span></span><span></span></div>
+      </div>
+
+      <form class="review-form-box" id="reviewForm" onsubmit="submitReview(event)">
+        <div class="review-form-title">เขียนรีวิวให้ร้าน shxmiang</div>
+
+        <div class="star-picker" id="starPicker">
+          <button type="button" class="star-btn selected" data-val="1" onclick="setStar(1)">★</button>
+          <button type="button" class="star-btn selected" data-val="2" onclick="setStar(2)">★</button>
+          <button type="button" class="star-btn selected" data-val="3" onclick="setStar(3)">★</button>
+          <button type="button" class="star-btn selected" data-val="4" onclick="setStar(4)">★</button>
+          <button type="button" class="star-btn selected" data-val="5" onclick="setStar(5)">★</button>
+        </div>
+
+        <input type="text" class="field-input" id="reviewerName" placeholder="name ..." maxlength="40" required>
+
+        <div class="avatar-picker-row">
+          <img id="customerAvatarPreview" class="avatar-preview-thumb" src="https://files.catbox.moe/yovev0.jpeg" alt="Customer Avatar">
+          <div class="avatar-upload-meta">
+            <label for="customerAvatarFile" class="avatar-upload-label">เลือกรูปโปรไฟล์ลูกค้า (ไม่บังคับ)</label>
+            <div class="avatar-upload-hint" id="customerAvatarStatus">ไม่ใส่จะใช้รูปค่าเริ่มต้นจากร้านให้ค้าบ</div>
+            <input type="file" id="customerAvatarFile" accept="image/*" style="display:none;" onchange="handleCustomerAvatar(this)">
+          </div>
+          <button type="button" class="clear-avatar-btn" onclick="resetCustomerAvatar()">ใช้รูปเดิม</button>
+        </div>
+
+        <textarea class="field-textarea" id="reviewerComment" placeholder="เขียนรีวิวได้เลยนะคะ" maxlength="400" required></textarea>
+
+        <button type="submit" class="submit-review-btn" id="submitReviewBtn">sent review</button>
+      </form>
+
+      <div class="reviews-feed-box" id="reviewsFeed">
+        <div class="empty-reviews">กำลังโหลดรีวิว...</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal ดูไฮไลท์ / โพสต์ -->
+  <div class="media-modal" id="mediaModal">
+    <div class="media-box">
+      <div class="media-top">
+        <span id="mediaModalTitle">shxmiang</span>
+        <button type="button" class="media-close" onclick="closeMediaModal()">✕</button>
+      </div>
+      <div class="media-stage">
+        <img id="mediaModalImg" src="" alt="">
+      </div>
+      <div class="media-nav" id="mediaModalNav">
+        <button type="button" onclick="prevMedia()">ก่อนหน้า</button>
+        <span id="mediaCounter">1 / 1</span>
+        <button type="button" onclick="nextMedia()">ถัดไป</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script>
+    const DB_COLLECTION = "shxmiang_reviews_app";
+    let DEFAULT_AVATAR = "https://files.catbox.moe/yovev0.jpeg";
+    const DEFAULT_MUSIC_GIF = "https://files.catbox.moe/bvmii9.gif";
+    const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/line_oa_chat_261229_214839.mp4";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let currentConfig = {
+      marquee: "Hi Hi ! ฝากลูกค้าที่น่ารักพลัสวันให้ร้านของ เราด้วยนะคะ ♡ แวะมาอุดหนุนอีกน้า",
+      shopName: "shxmiang",
+      bio: "ฝากรีวิวหลังการซื้อขายให้ด้วยน้าคับ ♡\nแวะมาอุดหนุนกันอีกน้า",
+      banner: "https://files.catbox.moe/0o9vti.gif",
+      profile: "https://files.catbox.moe/t86noz.jpeg",
+      frame: "https://files.catbox.moe/rlcd00.gif",
+      sidePng: "https://files.catbox.moe/ujk8oc.png",
+      defaultCustomerAvatar: "https://files.catbox.moe/yovev0.jpeg",
+      musicGif: DEFAULT_MUSIC_GIF,
+      music: DEFAULT_MUSIC,
+      highlights: [
+        { label: "𝖱𝖾𝗏𝗂𝖾𝗐 1", cover: "https://files.catbox.moe/02haqx.jpeg", images: ["https://files.catbox.moe/02haqx.jpeg"] },
+        { label: "🍀⭐️🍿", cover: "https://files.catbox.moe/gb9456.jpeg", images: ["https://files.catbox.moe/gb9456.jpeg"] },
+        { label: "𝖱𝖾𝗏𝗂𝖾𝗐 2", cover: "https://files.catbox.moe/gb9456.jpeg", images: ["https://files.catbox.moe/gb9456.jpeg"] },
+        { label: "(՞⸝⸝o̴̶̷  ̫ o̴̶̷⸝⸝՞)", cover: "https://files.catbox.moe/nn7c1x.jpeg", images: ["https://files.catbox.moe/nn7c1x.jpeg"] }
+      ],
+      posts11: [],
+      colors: {
+        bgPage: "#edf6fc",
+        cardBg: "#ffffff",
+        ipadBg: "#e4f1fa",
+        textMain: "#24384a",
+        textMuted: "#657f96",
+        accentColor: "#5ea3d1"
+      }
+    };
+
+    let selectedStars = 5;
+    let uploadedCustomerAvatar = "";
+    let musicUnlocked = false;
+    let musicPausedByUser = false;
+    let modalList = [];
+    let modalIdx = 0;
+
+    const audioEl = document.getElementById("bgMusic");
+    const musicGifBtn = document.getElementById("musicGifBtn");
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function syncMusicUI() {
+      musicGifBtn.classList.toggle("playing", !audioEl.paused);
+      musicGifBtn.classList.toggle("paused", audioEl.paused);
+    }
+
+    audioEl.addEventListener("play", syncMusicUI);
+    audioEl.addEventListener("pause", syncMusicUI);
+
+    function playMusicNow() {
+      if (!audioEl.getAttribute("src")) audioEl.setAttribute("src", currentConfig.music || DEFAULT_MUSIC);
+      audioEl.play().catch(() => {});
+    }
+
+    document.addEventListener("pointerdown", () => {
+      if (!musicUnlocked) {
+        musicUnlocked = true;
+        if (!musicPausedByUser && audioEl.paused) playMusicNow();
+      }
+    }, { passive: true });
+
+    function toggleMusic(e) {
+      if (e) e.stopPropagation();
+      musicUnlocked = true;
+      if (audioEl.paused) {
+        musicPausedByUser = false;
+        playMusicNow();
+      } else {
+        musicPausedByUser = true;
+        audioEl.pause();
+      }
+    }
+
+    function applyColors(colors = {}) {
+      const merged = { ...currentConfig.colors, ...colors };
+      const root = document.documentElement.style;
+      root.setProperty("--bg-page", merged.bgPage);
+      root.setProperty("--card-bg", merged.cardBg);
+      root.setProperty("--ipad-bg", merged.ipadBg);
+      root.setProperty("--text-main", merged.textMain);
+      root.setProperty("--text-muted", merged.textMuted);
+      root.setProperty("--accent-color", merged.accentColor);
+    }
+
+    function renderHighlights() {
+      const row = document.getElementById("highlightsRow");
+      const list = Array.isArray(currentConfig.highlights) ? currentConfig.highlights : [];
+      if (!list.length) {
+        row.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted);">ยังไม่มีไฮไลท์</div>`;
+        return;
+      }
+      row.innerHTML = list.map((h, i) => {
+        const imgs = Array.isArray(h.images) && h.images.length ? h.images : [h.cover || DEFAULT_AVATAR];
+        const cover = h.cover || imgs[0] || DEFAULT_AVATAR;
+        return `
+          <div class="hl-item" onclick="openHighlightModal(${i})">
+            <div class="hl-ring"><img src="${escapeHtml(cover)}" alt="" onerror="this.src='${DEFAULT_AVATAR}'"></div>
+            <div class="hl-label">${escapeHtml(h.label || `highlight ${i + 1}`)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPosts11() {
+      const grid = document.getElementById("postsGrid");
+      const posts = Array.isArray(currentConfig.posts11) ? currentConfig.posts11 : [];
+      if (!posts.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px 8px; font-size:12.5px; color:var(--text-muted);">ยังไม่มีโพสต์ 1:1 (เพิ่มได้ในหลังบ้าน)</div>`;
+        return;
+      }
+      grid.innerHTML = posts.map((src, i) => `
+        <div class="post-tile" onclick="openPostModal(${i})">
+          <img src="${escapeHtml(src)}" alt="" onerror="this.src='${DEFAULT_AVATAR}'">
+        </div>
+      `).join("");
+    }
+
+    function openHighlightModal(idx) {
+      const h = currentConfig.highlights[idx];
+      if (!h) return;
+      modalList = Array.isArray(h.images) && h.images.length ? h.images : [h.cover || DEFAULT_AVATAR];
+      modalIdx = 0;
+      document.getElementById("mediaModalTitle").textContent = h.label || "highlight";
+      document.getElementById("mediaModalNav").style.display = "flex";
+      updateMediaModal();
+      document.getElementById("mediaModal").classList.add("open");
+    }
+
+    function openPostModal(idx) {
+      const posts = currentConfig.posts11 || [];
+      if (!posts[idx]) return;
+      modalList = [posts[idx]];
+      modalIdx = 0;
+      document.getElementById("mediaModalTitle").textContent = `post ${idx + 1} · 1:1`;
+      document.getElementById("mediaModalNav").style.display = "none";
+      updateMediaModal();
+      document.getElementById("mediaModal").classList.add("open");
+    }
+
+    function updateMediaModal() {
+      document.getElementById("mediaModalImg").src = modalList[modalIdx] || DEFAULT_AVATAR;
+      document.getElementById("mediaCounter").textContent = `${modalIdx + 1} / ${modalList.length}`;
+    }
+
+    function prevMedia() {
+      if (modalIdx > 0) { modalIdx--; updateMediaModal(); }
+    }
+
+    function nextMedia() {
+      if (modalIdx < modalList.length - 1) { modalIdx++; updateMediaModal(); }
+      else closeMediaModal();
+    }
+
+    function closeMediaModal() {
+      document.getElementById("mediaModal").classList.remove("open");
+    }
+
+    function applyConfigToPage(cfg) {
+      currentConfig = {
+        ...currentConfig,
+        ...(cfg || {}),
+        colors: { ...currentConfig.colors, ...((cfg && cfg.colors) || {}) }
+      };
+
+      DEFAULT_AVATAR = currentConfig.defaultCustomerAvatar || "https://files.catbox.moe/yovev0.jpeg";
+      document.getElementById("marqueeText").textContent = currentConfig.marquee;
+      document.getElementById("shopTitleText").textContent = currentConfig.shopName;
+      document.getElementById("pageTitle").textContent = currentConfig.shopName + " ♡";
+      document.getElementById("bioText").textContent = currentConfig.bio;
+      document.getElementById("bannerImg").src = currentConfig.banner;
+      document.getElementById("profileImg").src = currentConfig.profile;
+      document.getElementById("profileFrameImg").src = currentConfig.frame;
+      document.getElementById("nameSideImg").src = currentConfig.sidePng;
+      document.getElementById("musicGifImg").src = currentConfig.musicGif || DEFAULT_MUSIC_GIF;
+
+      if (!uploadedCustomerAvatar) document.getElementById("customerAvatarPreview").src = DEFAULT_AVATAR;
+
+      if (currentConfig.music && audioEl.getAttribute("src") !== currentConfig.music) {
+        const wasPlaying = !audioEl.paused;
+        audioEl.setAttribute("src", currentConfig.music);
+        audioEl.load();
+        if (wasPlaying) playMusicNow();
+      }
+
+      applyColors(currentConfig.colors);
+      renderHighlights();
+      renderPosts11();
+    }
+
+    function setStar(val) {
+      selectedStars = val;
+      document.querySelectorAll("#starPicker .star-btn").forEach(btn => {
+        btn.classList.toggle("selected", Number(btn.dataset.val) <= val);
+      });
+    }
+
+    function handleCustomerAvatar(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 140;
+          canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+          uploadedCustomerAvatar = canvas.toDataURL("image/jpeg", 0.78);
+          document.getElementById("customerAvatarPreview").src = uploadedCustomerAvatar;
+          document.getElementById("customerAvatarStatus").textContent = "เลือกรูปโปรไฟล์แล้ว";
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetCustomerAvatar() {
+      uploadedCustomerAvatar = "";
+      document.getElementById("customerAvatarFile").value = "";
+      document.getElementById("customerAvatarPreview").src = DEFAULT_AVATAR;
+      document.getElementById("customerAvatarStatus").textContent = "ไม่ใส่จะใช้รูปค่าเริ่มต้นจากร้านให้ค้าบ";
+    }
+
+    function formatDateTimeSlash(dateObj) {
+      const d = dateObj instanceof Date && !isNaN(dateObj) ? dateObj : new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} · ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function renderPollAndReviews(reviews) {
+      const total = reviews.length;
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      let sum = 0;
+
+      reviews.forEach(item => {
+        const s = Math.min(5, Math.max(1, Number(item.rating) || 5));
+        counts[s] += 1;
+        sum += s;
+      });
+
+      const avg = total > 0 ? (sum / total).toFixed(1) : "5.0";
+      const filledStars = total > 0 ? Math.round(sum / total) : 5;
+
+      document.getElementById("avgRatingText").textContent = avg;
+      document.getElementById("avgStarsDisplay").textContent = "★".repeat(filledStars) + "☆".repeat(5 - filledStars);
+      document.getElementById("totalReviewsText").textContent = `${total} รีวิว`;
+
+      [5, 4, 3, 2, 1].forEach(star => {
+        const c = counts[star];
+        const pct = total > 0 ? Math.round((c / total) * 100) : 0;
+        const fillEl = document.querySelector(`.poll-fill[data-star="${star}"]`);
+        const countEl = document.querySelector(`.poll-bar-row span[data-count="${star}"]`);
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (countEl) countEl.textContent = c;
+      });
+
+      const feedEl = document.getElementById("reviewsFeed");
+      if (!total) {
+        feedEl.innerHTML = `<div class="empty-reviews">ยังไม่มีรีวิว มาเป็นคนแรกที่รีวิวให้ร้านกันน้า ♡</div>`;
+      } else {
+        feedEl.innerHTML = reviews.map(r => {
+          const dt = r.createdAt && r.createdAt.toDate ? r.createdAt.toDate() : new Date(r.createdAt || Date.now());
+          const avatarSrc = r.avatar || DEFAULT_AVATAR;
+          const starCount = Math.min(5, Math.max(1, Number(r.rating) || 5));
+          return `
+            <article class="ig-comment-item">
+              <img src="${escapeHtml(avatarSrc)}" alt="" class="ig-comment-avatar" onerror="this.src='${DEFAULT_AVATAR}'">
+              <div class="ig-comment-body">
+                <div class="ig-comment-head">
+                  <span class="ig-comment-name">${escapeHtml(r.name)}</span>
+                  <span class="ig-comment-stars">${"★".repeat(starCount)}</span>
+                </div>
+                <div class="ig-comment-text">${escapeHtml(r.comment)}</div>
+                <div class="ig-comment-time">${formatDateTimeSlash(dt)}</div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+    }
+
+    async function submitReview(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("reviewerName");
+      const commentInput = document.getElementById("reviewerComment");
+      const btn = document.getElementById("submitReviewBtn");
+
+      const name = nameInput.value.trim();
+      const comment = commentInput.value.trim();
+      if (!name || !comment) return;
+
+      btn.disabled = true;
+      btn.textContent = "กำลังส่งรีวิว...";
+
+      try {
+        await db.collection(DB_COLLECTION).doc("store").collection("reviews").add({
+          name,
+          comment,
+          rating: selectedStars,
+          avatar: uploadedCustomerAvatar || DEFAULT_AVATAR,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        nameInput.value = "";
+        commentInput.value = "";
+        setStar(5);
+        resetCustomerAvatar();
+        showToast("ส่งรีวิวเรียบร้อยแล้ว ขอบคุณนะคะ ♡");
+      } catch (err) {
+        showToast("ส่งรีวิวไม่สำเร็จ ลองใหม่อีกครั้งนะ");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "sent review";
+      }
+    }
+
+    // สร้างเกล็ดหิมะขาว & ดาวขาว
+    const ambientLayer = document.getElementById("snowStarAmbient");
+    for (let i = 0; i < 24; i++) {
+      const isStar = i % 2 === 0;
+      const el = document.createElement("div");
+      if (isStar) {
+        const sz = 10 + Math.random() * 12;
+        el.className = "white-star";
+        el.style.width = sz + "px";
+        el.style.height = sz + "px";
+        el.style.left = (4 + Math.random() * 92) + "vw";
+        el.style.bottom = "-24px";
+        el.style.animationDuration = (10 + Math.random() * 7) + "s";
+        el.style.animationDelay = (Math.random() * 8) + "s";
+      } else {
+        const sz = 6 + Math.random() * 7;
+        el.className = "white-snowflake";
+        el.style.width = sz + "px";
+        el.style.height = sz + "px";
+        el.style.left = (4 + Math.random() * 92) + "vw";
+        el.style.top = "-20px";
+        el.style.animationDuration = (9 + Math.random() * 6) + "s";
+        el.style.animationDelay = (Math.random() * 7) + "s";
+      }
+      ambientLayer.appendChild(el);
+    }
+
+    renderHighlights();
+    renderPosts11();
+
+    db.collection(DB_COLLECTION).doc("store").onSnapshot(doc => {
+      if (doc.exists && doc.data().config) applyConfigToPage(doc.data().config);
+    });
+
+    db.collection(DB_COLLECTION).doc("store").collection("reviews")
+      .orderBy("createdAt", "desc")
+      .onSnapshot(snap => {
+        const reviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderPollAndReviews(reviews);
+      });
+  </script>
+</body>
+</html>
