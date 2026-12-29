@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>shxmiang · admin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', 'Mitr', sans-serif; }
+    body { min-height: 100vh; background: linear-gradient(165deg, #ffffff 0%, #edf6fc 55%, #d8ecf9 100%); color: #24384a; padding: 18px 14px 76px; }
+    .admin-wrap { width: 100%; max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+    .panel-card {
+      background: #ffffff;
+      border: 1.5px solid #d5e8f5;
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(72, 130, 175, 0.08);
+    }
+
+    .panel-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+
+    .section-block {
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #d5e8f5;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .section-block:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .section-label { font-size: 13px; font-weight: 700; color: #24384a; }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      border: 1.5px solid #d5e8f5;
+      background: #f5fafe;
+      color: #24384a;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field-input:focus, .field-textarea:focus { border-color: #5ea3d1; background: #ffffff; }
+    .field-textarea { min-height: 74px; resize: vertical; }
+
+    .img-pick-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f5fafe;
+      border: 1px solid #d5e8f5;
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .img-pick-thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid #d5e8f5; background: #ffffff; flex-shrink: 0; }
+
+    .img-pick-btn {
+      flex: 1;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1.5px dashed #5ea3d1;
+      background: #ffffff;
+      color: #24384a;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hl-editor-card {
+      background: #f5fafe;
+      border: 1.5px solid #d5e8f5;
+      border-radius: 16px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .thumb-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .thumb-cell { position: relative; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; border: 1px solid #d5e8f5; background: #ffffff; }
+    .thumb-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .del-tiny {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(36, 56, 74, 0.85);
+      color: #ffffff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px dashed #5ea3d1;
+      background: #f5fafe;
+      color: #24384a;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .color-box { background: #f5fafe; border: 1px solid #d5e8f5; border-radius: 14px; padding: 9px; display: flex; flex-direction: column; gap: 5px; }
+    .color-box span { font-size: 11.5px; font-weight: 700; color: #657f96; }
+    .color-row { display: flex; align-items: center; gap: 6px; }
+    .color-swatch { width: 30px; height: 30px; border: none; border-radius: 8px; background: transparent; cursor: pointer; padding: 0; }
+    .color-code-input { flex: 1; min-width: 0; border: 1px solid #d5e8f5; background: #ffffff; color: #24384a; border-radius: 9px; padding: 6px 8px; font-size: 12px; font-weight: 600; }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 16px;
+      background: #5ea3d1;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .logout-btn { border: 1px solid #d5e8f5; background: #f5fafe; color: #657f96; border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+
+    .review-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f5fafe; border: 1px solid #d5e8f5; border-radius: 13px; padding: 9px 11px; font-size: 12.5px; }
+    .del-btn { border: none; background: #fee2e2; color: #b91c1c; border-radius: 9px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+
+    .toast-box {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      background: #24384a;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-box.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+
+  <div class="admin-wrap">
+    <section class="panel-card" id="loginCard">
+      <div class="panel-title"><span>ระบบหลังบ้าน · shxmiang</span></div>
+      <form id="loginForm" onsubmit="handleLogin(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <input type="email" class="field-input" id="emailInput" placeholder="อีเมล" required>
+        <input type="password" class="field-input" id="passInput" placeholder="รหัสผ่าน" required>
+        <button type="submit" class="primary-btn">เข้าสู่ระบบหลังบ้าน</button>
+      </form>
+    </section>
+
+    <section class="panel-card" id="dashboardCard" style="display:none;">
+      <div class="panel-title">
+        <span>จัดการเว็บ · shxmiang</span>
+        <button type="button" class="logout-btn" onclick="handleLogout()">ออกจากระบบ</button>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label">แก้ไขข้อความและสื่อ</div>
+        <input type="text" class="field-input" id="cfgMarquee" placeholder="ข้อความเลื่อนด้านบน">
+        <input type="text" class="field-input" id="cfgShopName" placeholder="ชื่อร้าน">
+        <textarea class="field-textarea" id="cfgBio" placeholder="ข้อความไบโอ"></textarea>
+
+        <input type="text" class="field-input" id="cfgBanner" placeholder="ลิงก์แบนเนอร์" oninput="syncThumb('cfgBanner','thumbBanner')">
+        <div class="img-pick-row">
+          <img id="thumbBanner" class="img-pick-thumb" src="https://files.catbox.moe/0o9vti.gif" alt="">
+          <label class="img-pick-btn">เลือกรูปแบนเนอร์จากเครื่อง
+            <input type="file" accept="image/*" hidden onchange="pickPhoneImage(event,'cfgBanner','thumbBanner',720)">
+          </label>
+        </div>
+
+        <input type="text" class="field-input" id="cfgProfile" placeholder="ลิงก์โปรไฟล์" oninput="syncThumb('cfgProfile','thumbProfile')">
+        <div class="img-pick-row">
+          <img id="thumbProfile" class="img-pick-thumb" src="https://files.catbox.moe/t86noz.jpeg" alt="">
+          <label class="img-pick-btn">เลือกรูปโปรไฟล์จากเครื่อง
+            <input type="file" accept="image/*" hidden onchange="pickPhoneImage(event,'cfgProfile','thumbProfile',420)">
+          </label>
+        </div>
+
+        <input type="text" class="field-input" id="cfgFrame" placeholder="ลิงก์กรอบโปรไฟล์" oninput="syncThumb('cfgFrame','thumbFrame')">
+        <div class="img-pick-row">
+          <img id="thumbFrame" class="img-pick-thumb" src="https://files.catbox.moe/rlcd00.gif" alt="">
+          <label class="img-pick-btn">เลือกรูปกรอบจากเครื่อง
+            <input type="file" accept="image/*" hidden onchange="pickPhoneImage(event,'cfgFrame','thumbFrame',420)">
+          </label>
+        </div>
+
+        <input type="text" class="field-input" id="cfgSidePng" placeholder="ลิงก์ PNG ข้างชื่อ" oninput="syncThumb('cfgSidePng','thumbSidePng')">
+        <div class="img-pick-row">
+          <img id="thumbSidePng" class="img-pick-thumb" src="https://files.catbox.moe/ujk8oc.png" alt="">
+          <label class="img-pick-btn">เลือกรูป PNG ข้างชื่อจากเครื่อง
+            <input type="file" accept="image/*" hidden onchange="pickPhoneImage(event,'cfgSidePng','thumbSidePng',220)">
+          </label>
+        </div>
+
+        <input type="text" class="field-input" id="cfgDefaultAvatar" placeholder="ลิงก์รูปเริ่มต้นลูกค้าเม้น" oninput="syncThumb('cfgDefaultAvatar','thumbDefaultAvatar')">
+        <div class="img-pick-row">
+          <img id="thumbDefaultAvatar" class="img-pick-thumb" src="https://files.catbox.moe/yovev0.jpeg" alt="">
+          <label class="img-pick-btn">เลือกรูปเริ่มต้นลูกค้าจากเครื่อง
+            <input type="file" accept="image/*" hidden onchange="pickPhoneImage(event,'cfgDefaultAvatar','thumbDefaultAvatar',220)">
+          </label>
+        </div>
+
+        <input type="text" class="field-input" id="cfgMusic" placeholder="ลิงก์เพลง (.mp4 / .mp3)">
+      </div>
+
+      <!-- ไฮไลท์แบบไม่จำกัด -->
+      <div class="section-block">
+        <div class="section-label">ไฮไลท์ (เพิ่มได้ไม่จำกัด)</div>
+        <div id="highlightsEditor" style="display:flex; flex-direction:column; gap:9px;"></div>
+        <button type="button" class="secondary-btn" onclick="addHighlightSlot()">+ เพิ่มไฮไลท์ใหม่</button>
+      </div>
+
+      <!-- โพสต์ขนาด 1:1 แถวละ 3 รูป -->
+      <div class="section-block">
+        <div class="section-label">โพสต์ขนาด 1:1 (แสดงแถวละ 3 รูป)</div>
+        <label class="img-pick-btn">
+          + เลือกรูปโพสต์ 1:1 จากเครื่อง (เลือกได้หลายรูป)
+          <input type="file" accept="image/*" multiple hidden onchange="addPosts11(event)">
+        </label>
+        <div class="thumb-strip" id="postsEditorGrid"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label">สีเว็บ (โทนฟ้าอ่อน)</div>
+        <div class="color-grid">
+          <div class="color-box">
+            <span>พื้นหลังหลัก</span>
+            <div class="color-row">
+              <input type="color" class="color-swatch" data-key="bgPage" value="#edf6fc" oninput="onSwatchChange(this)">
+              <input type="text" class="color-code-input" data-key="bgPage" value="#edf6fc" oninput="onCodeChange(this)">
+            </div>
+          </div>
+          <div class="color-box">
+            <span>การ์ดและกล่อง</span>
+            <div class="color-row">
+              <input type="color" class="color-swatch" data-key="cardBg" value="#ffffff" oninput="onSwatchChange(this)">
+              <input type="text" class="color-code-input" data-key="cardBg" value="#ffffff" oninput="onCodeChange(this)">
+            </div>
+          </div>
+          <div class="color-box">
+            <span>ตัวกรอบไอแพด</span>
+            <div class="color-row">
+              <input type="color" class="color-swatch" data-key="ipadBg" value="#e4f1fa" oninput="onSwatchChange(this)">
+              <input type="text" class="color-code-input" data-key="ipadBg" value="#e4f1fa" oninput="onCodeChange(this)">
+            </div>
+          </div>
+          <div class="color-box">
+            <span>สีตัวอักษรหลัก</span>
+            <div class="color-row">
+              <input type="color" class="color-swatch" data-key="textMain" value="#24384a" oninput="onSwatchChange(this)">
+              <input type="text" class="color-code-input" data-key="textMain" value="#24384a" oninput="onCodeChange(this)">
+            </div>
+          </div>
+          <div class="color-box">
+            <span>สีตัวอักษรรอง</span>
+            <div class="color-row">
+              <input type="color" class="color-swatch" data-key="textMuted" value="#657f96" oninput="onSwatchChange(this)">
+              <input type="text" class="color-code-input" data-key="textMuted" value="#657f96" oninput="onCodeChange(this)">
+            </div>
+          </div>
+          <div class="color-box">
+            <span>สีปุ่มและแถบโพลล์</span>
+            <div class="color-row">
+              <input type="color" class="color-swatch" data-key="accentColor" value="#5ea3d1" oninput="onSwatchChange(this)">
+              <input type="text" class="color-code-input" data-key="accentColor" value="#5ea3d1" oninput="onCodeChange(this)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" onclick="saveConfig()" style="margin-bottom:14px;">บันทึกการตั้งค่าทั้งหมด</button>
+
+      <div class="section-block">
+        <div class="section-label">จัดการ / ลบรีวิวลูกค้า</div>
+        <div id="adminReviewsContainer" style="display:flex; flex-direction:column; gap:7px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-box" id="toastBox"></div>
+
+  <script>
+    const DB_COLLECTION = "shxmiang_reviews_app";
+    const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/line_oa_chat_261229_214839.mp4";
+
+    const _U = "eXVnaXJvcm9idXRhQGdtYWlsLmNvbQ==";
+    const _P = "YnlidW9pdW45Nzc=";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let currentConfig = {
+      marquee: "Hi Hi ! ฝากลูกค้าที่น่ารักพลัสวันให้ร้านของ เราด้วยนะคะ ♡ แวะมาอุดหนุนอีกน้า",
+      shopName: "shxmiang",
+      bio: "ฝากรีวิวหลังการซื้อขายให้ด้วยน้าคับ ♡\nแวะมาอุดหนุนกันอีกน้า",
+      banner: "https://files.catbox.moe/0o9vti.gif",
+      profile: "https://files.catbox.moe/t86noz.jpeg",
+      frame: "https://files.catbox.moe/rlcd00.gif",
+      sidePng: "https://files.catbox.moe/ujk8oc.png",
+      defaultCustomerAvatar: "https://files.catbox.moe/yovev0.jpeg",
+      music: DEFAULT_MUSIC,
+      highlights: [
+        { label: "𝖱𝖾𝗏𝗂𝖾𝗐 1", cover: "https://files.catbox.moe/02haqx.jpeg", images: ["https://files.catbox.moe/02haqx.jpeg"] },
+        { label: "🍀⭐️🍿", cover: "https://files.catbox.moe/gb9456.jpeg", images: ["https://files.catbox.moe/gb9456.jpeg"] },
+        { label: "𝖱𝖾𝗏𝗂𝖾𝗐 2", cover: "https://files.catbox.moe/gb9456.jpeg", images: ["https://files.catbox.moe/gb9456.jpeg"] },
+        { label: "(՞⸝⸝o̴̶̷  ̫ o̴̶̷⸝⸝՞)", cover: "https://files.catbox.moe/nn7c1x.jpeg", images: ["https://files.catbox.moe/nn7c1x.jpeg"] }
+      ],
+      posts11: [],
+      colors: {
+        bgPage: "#edf6fc",
+        cardBg: "#ffffff",
+        ipadBg: "#e4f1fa",
+        textMain: "#24384a",
+        textMuted: "#657f96",
+        accentColor: "#5ea3d1"
+      }
+    };
+
+    function notify(msg) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function escapeText(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function syncThumb(inputId, thumbId) {
+      const v = document.getElementById(inputId).value.trim();
+      if (v) document.getElementById(thumbId).src = v;
+    }
+
+    function compressSquare(file, size = 480, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = size; canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = String(reader.result || "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function pickPhoneImage(event, inputId, thumbId, maxDim) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          if (dataUrl.length > 800000) {
+            notify("รูปใหญ่เกินไป แนะนำวางลิงก์แทน");
+            return;
+          }
+          document.getElementById(inputId).value = dataUrl;
+          document.getElementById(thumbId).src = dataUrl;
+          notify("เลือกรูปจากเครื่องแล้ว");
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+
+    function addHighlightSlot() {
+      currentConfig.highlights.push({
+        label: `highlight ${currentConfig.highlights.length + 1}`,
+        cover: currentConfig.defaultCustomerAvatar || "https://files.catbox.moe/yovev0.jpeg",
+        images: []
+      });
+      renderHighlightsEditor();
+    }
+
+    function deleteHighlightSlot(idx) {
+      currentConfig.highlights.splice(idx, 1);
+      renderHighlightsEditor();
+    }
+
+    async function addHighlightImages(event, idx) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      const slot = currentConfig.highlights[idx];
+      if (!Array.isArray(slot.images)) slot.images = [];
+      for (const f of files) {
+        try {
+          const sq = await compressSquare(f, 480, 0.72);
+          slot.images.push(sq);
+          if (!slot.cover) slot.cover = sq;
+        } catch (e) {}
+      }
+      event.target.value = "";
+      renderHighlightsEditor();
+      notify("เพิ่มรูปเข้าไฮไลท์แล้ว (อย่าลืมกดบันทึก)");
+    }
+
+    function setHighlightCover(hIdx, imgIdx) {
+      const slot = currentConfig.highlights[hIdx];
+      if (slot && slot.images[imgIdx]) {
+        slot.cover = slot.images[imgIdx];
+        renderHighlightsEditor();
+      }
+    }
+
+    function removeHighlightImage(hIdx, imgIdx) {
+      const slot = currentConfig.highlights[hIdx];
+      if (!slot) return;
+      slot.images.splice(imgIdx, 1);
+      slot.cover = slot.images[0] || "";
+      renderHighlightsEditor();
+    }
+
+    function renderHighlightsEditor() {
+      const wrap = document.getElementById("highlightsEditor");
+      const list = currentConfig.highlights || [];
+      wrap.innerHTML = list.map((h, i) => {
+        const imgs = Array.isArray(h.images) ? h.images : [];
+        return `
+          <div class="hl-editor-card">
+            <div style="display:flex; gap:6px;">
+              <input type="text" class="field-input" value="${escapeText(h.label || '')}" placeholder="ชื่อไฮไลท์" oninput="currentConfig.highlights[${i}].label = this.value">
+              <button type="button" class="del-btn" onclick="deleteHighlightSlot(${i})">ลบ</button>
+            </div>
+            <label class="img-pick-btn">
+              + เลือกรูปเข้าไฮไลท์ (${imgs.length} รูป)
+              <input type="file" accept="image/*" multiple hidden onchange="addHighlightImages(event, ${i})">
+            </label>
+            <div class="thumb-strip">
+              ${imgs.map((src, j) => `
+                <div class="thumb-cell">
+                  <img src="${escapeText(src)}" alt="" onclick="setHighlightCover(${i}, ${j})" title="แตะเพื่อตั้งเป็นปก">
+                  <button type="button" class="del-tiny" onclick="removeHighlightImage(${i}, ${j})">✕</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function addPosts11(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      if (!Array.isArray(currentConfig.posts11)) currentConfig.posts11 = [];
+      for (const f of files) {
+        try {
+          const sq = await compressSquare(f, 520, 0.74);
+          currentConfig.posts11.push(sq);
+        } catch (e) {}
+      }
+      event.target.value = "";
+      renderPostsEditor();
+      notify("เพิ่มโพสต์ 1:1 แล้ว (อย่าลืมกดบันทึก)");
+    }
+
+    function removePost11(idx) {
+      currentConfig.posts11.splice(idx, 1);
+      renderPostsEditor();
+    }
+
+    function renderPostsEditor() {
+      const grid = document.getElementById("postsEditorGrid");
+      const posts = currentConfig.posts11 || [];
+      grid.innerHTML = posts.map((src, i) => `
+        <div class="thumb-cell">
+          <img src="${escapeText(src)}" alt="">
+          <button type="button" class="del-tiny" onclick="removePost11(${i})">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function showDashboard() {
+      document.getElementById("loginCard").style.display = "none";
+      document.getElementById("dashboardCard").style.display = "block";
+      populateInputs();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim().toLowerCase();
+      const pass = document.getElementById("passInput").value;
+      if (email === atob(_U).toLowerCase() && pass === atob(_P)) {
+        sessionStorage.setItem("shx_admin_ok", "1");
+        document.getElementById("emailInput").value = "";
+        document.getElementById("passInput").value = "";
+        showDashboard();
+        notify("เข้าสู่ระบบสำเร็จ");
+      } else {
+        notify("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem("shx_admin_ok");
+      document.getElementById("dashboardCard").style.display = "none";
+      document.getElementById("loginCard").style.display = "block";
+    }
+
+    function populateInputs() {
+      document.getElementById("cfgMarquee").value = currentConfig.marquee || "";
+      document.getElementById("cfgShopName").value = currentConfig.shopName || "";
+      document.getElementById("cfgBio").value = currentConfig.bio || "";
+      document.getElementById("cfgBanner").value = currentConfig.banner || "";
+      document.getElementById("cfgProfile").value = currentConfig.profile || "";
+      document.getElementById("cfgFrame").value = currentConfig.frame || "";
+      document.getElementById("cfgSidePng").value = currentConfig.sidePng || "";
+      document.getElementById("cfgDefaultAvatar").value = currentConfig.defaultCustomerAvatar || "";
+      document.getElementById("cfgMusic").value = currentConfig.music || "";
+
+      syncThumb("cfgBanner", "thumbBanner");
+      syncThumb("cfgProfile", "thumbProfile");
+      syncThumb("cfgFrame", "thumbFrame");
+      syncThumb("cfgSidePng", "thumbSidePng");
+      syncThumb("cfgDefaultAvatar", "thumbDefaultAvatar");
+
+      const c = currentConfig.colors || {};
+      Object.keys(c).forEach(k => {
+        const codeEl = document.querySelector(`.color-code-input[data-key="${k}"]`);
+        const swatchEl = document.querySelector(`.color-swatch[data-key="${k}"]`);
+        if (codeEl) codeEl.value = c[k];
+        if (swatchEl && /^#[0-9a-fA-F]{6}$/.test(c[k])) swatchEl.value = c[k];
+      });
+
+      renderHighlightsEditor();
+      renderPostsEditor();
+    }
+
+    function onSwatchChange(swatch) {
+      const codeEl = document.querySelector(`.color-code-input[data-key="${swatch.dataset.key}"]`);
+      if (codeEl) codeEl.value = swatch.value;
+    }
+
+    function onCodeChange(input) {
+      const val = input.value.trim();
+      const swatchEl = document.querySelector(`.color-swatch[data-key="${input.dataset.key}"]`);
+      if (swatchEl && /^#[0-9a-fA-F]{6}$/.test(val)) swatchEl.value = val;
+    }
+
+    async function saveConfig() {
+      const colors = {};
+      document.querySelectorAll(".color-code-input").forEach(el => {
+        const v = el.value.trim();
+        if (v) colors[el.dataset.key] = v;
+      });
+
+      const nextCfg = {
+        ...currentConfig,
+        marquee: document.getElementById("cfgMarquee").value.trim() || currentConfig.marquee,
+        shopName: document.getElementById("cfgShopName").value.trim() || currentConfig.shopName,
+        bio: document.getElementById("cfgBio").value,
+        banner: document.getElementById("cfgBanner").value.trim() || currentConfig.banner,
+        profile: document.getElementById("cfgProfile").value.trim() || currentConfig.profile,
+        frame: document.getElementById("cfgFrame").value.trim() || currentConfig.frame,
+        sidePng: document.getElementById("cfgSidePng").value.trim() || currentConfig.sidePng,
+        defaultCustomerAvatar: document.getElementById("cfgDefaultAvatar").value.trim() || currentConfig.defaultCustomerAvatar,
+        music: document.getElementById("cfgMusic").value.trim() || DEFAULT_MUSIC,
+        highlights: currentConfig.highlights || [],
+        posts11: currentConfig.posts11 || [],
+        colors
+      };
+
+      const approxBytes = new Blob([JSON.stringify(nextCfg)]).size;
+      if (approxBytes > 950000) {
+        notify("รูปในไฮไลท์หรือโพสต์รวมกันใหญ่เกินลิมิต Firestore");
+        return;
+      }
+
+      try {
+        await db.collection(DB_COLLECTION).doc("store").set({ config: nextCfg }, { merge: true });
+        currentConfig = nextCfg;
+        notify("บันทึกเรียบร้อยแล้ว");
+      } catch (err) {
+        notify("บันทึกไม่สำเร็จ: " + err.message);
+      }
+    }
+
+    async function removeReview(id) {
+      try {
+        await db.collection(DB_COLLECTION).doc("store").collection("reviews").doc(id).delete();
+        notify("ลบรีวิวแล้ว");
+      } catch (err) {
+        notify("ลบรีวิวไม่สำเร็จ");
+      }
+    }
+
+    if (sessionStorage.getItem("shx_admin_ok") === "1") showDashboard();
+
+    db.collection(DB_COLLECTION).doc("store").onSnapshot(doc => {
+      if (doc.exists && doc.data().config) {
+        currentConfig = {
+          ...currentConfig,
+          ...doc.data().config,
+          highlights: Array.isArray(doc.data().config.highlights) ? doc.data().config.highlights : currentConfig.highlights,
+          posts11: Array.isArray(doc.data().config.posts11) ? doc.data().config.posts11 : currentConfig.posts11,
+          colors: { ...currentConfig.colors, ...(doc.data().config.colors || {}) }
+        };
+        if (sessionStorage.getItem("shx_admin_ok") === "1") populateInputs();
+      }
+    });
+
+    db.collection(DB_COLLECTION).doc("store").collection("reviews")
+      .orderBy("createdAt", "desc")
+      .onSnapshot(snap => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const container = document.getElementById("adminReviewsContainer");
+        if (!list.length) {
+          container.innerHTML = `<div style="font-size:12.5px; color:#657f96;">ยังไม่มีรีวิวในระบบ</div>`;
+          return;
+        }
+        container.innerHTML = list.map(r => `
+          <div class="review-row">
+            <div style="min-width:0; flex:1;">
+              <strong>${escapeText(r.name)}</strong> (${r.rating || 5}★): ${escapeText(r.comment)}
+            </div>
+            <button type="button" class="del-btn" onclick="removeReview('${r.id}')">ลบ</button>
+          </div>
+        `).join("");
+      });
+  </script>
+</body>
+</html>
